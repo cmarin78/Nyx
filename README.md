@@ -10,7 +10,7 @@
 
 <p align="center">
   <strong>Sovereign, lightweight, post-quantum hardened web browser for Linux &amp; macOS (Apple Silicon).</strong><br/>
-  Zero bloat. Zero telemetry. Built-in navigation sandboxes. Native CNSA 2.0 password vault.
+  Zero bloat. Zero telemetry. Built-in navigation sandboxes. Encrypted cookie vaulting. Native CNSA 2.0 password vault.
 </p>
 
 ---
@@ -22,20 +22,33 @@
 
 ## Why Nyx Exists
 
-Modern browsers force a bad trade-off: accept 400 MB+ bundles, telemetry, cloud lock-in, and gigabytes of RAM overhead, or give up full compatibility with modern web apps.
+Modern browsers force a bad trade-off: accept 400 MB+ bundles, telemetry, cloud lock-in, plaintext cookie databases on disk, and gigabytes of RAM overhead, or give up full compatibility with modern web apps.
 
 **Nyx** solves this with a strict hexagonal split:
-- **Browser Brain & Privacy Core (Native Sealed Binary)**: Owns 100% of networking, tracker/fingerprint blocking, DNS-over-HTTPS, per-sandbox Tor/SOCKS5 routing, tab suspension, Nano-Jail isolation, post-quantum credential storage, keyboard-first UI (`Ctrl+K`, Vim/Qutebrowser bindings), and UNIX-socket IPC (`nyxctl`).
-- **Sandboxed Rendering Engine (OS-Native WebKit via Thin FFI)**: Handles HTML5/CSS3/JS layout, video decoding, WebGL, and compositing only — using system **WebKitGTK** on Linux and native **`WKWebView`** on macOS Apple Silicon (`arm64`), forced through Nyx's local privacy proxy with no direct access to the vault or host network.
+- **Browser Brain & Privacy Core (Native Sealed Binary)**: Owns 100% of networking, O(labels) 100k+ tracker/ad/cosmetic blocking, DNS-over-HTTPS, per-sandbox Tor/SOCKS5 fail-closed routing, aggressive idle-tab hibernation, Nano-Jail isolation, encrypted per-sandbox cookie vaulting (`cookies.nyxjar`), post-quantum credential storage (`.nyxvault`), keyboard-first UI (`Ctrl+K`, DevTools `F12`, visual Boxes `Ctrl+Shift+B`), and UNIX-socket IPC (`nyxctl`).
+- **Sandboxed Rendering Engine (OS-Native WebKit via Thin C ABI Port)**: Handles HTML5/CSS3/JS layout, video decoding, WebGL, and compositing only — using system **WebKitGTK** on Linux (hardened with `PR_SET_DUMPABLE=0`, `PR_SET_NO_NEW_PRIVS=1`, `RLIMIT_CORE=0`) and native **`WKWebView`** on macOS Apple Silicon (`arm64`), forced through Nyx's local privacy proxy with no direct access to the vault or host network.
 
 ## Core Trust Pillars
 
 | Pillar | What It Delivers |
 |---|---|
-| **Nano-Jails** | Fail-closed capability isolation and memory/CPU quotas per tab and compartment to stop tab-bombs, cryptominers, and cross-container leaks — eliminating privileged JS extensions. |
-| **Post-Quantum Security (CNSA 2.0)** | Native `.nyxvault` password manager encrypted per entry with `ML-KEM-1024` + ChaCha20-Poly1305, TLS origin-verified autofill, TOTP 2FA, and anti-tamper PQC-signed binaries. |
-| **Zero-Bloat Low RAM** | `< 15 MB` RSS core overhead with aggressive idle-tab hibernation so dozens of open tabs stay lightweight. |
-| **Privacy by Default** | Local intercepting proxy (`127.0.0.1`), EasyList/uBlock blocking, header stripping (`Referer`, `ETag`, `Client-Hints`), DNS-over-HTTPS, and per-sandbox Tor/SOCKS5 routing. |
+| **Nano-Jails & Cookie Vaulting** | Fail-closed capability isolation, per-box resource quotas, and encrypted per-sandbox cookie jars (`0600`, zero plaintext `cookies.sqlite` on disk) to defeat infostealers, tab-bombs, and cross-container leaks. |
+| **Post-Quantum Security (CNSA 2.0)** | Native `.nyxvault` password manager encrypted per entry with `ML-KEM-1024` + `X25519` + ChaCha20-Poly1305, strict canonical TLS origin-verified autofill, RFC 6238 TOTP 2FA, auto-clearing clipboard, and anti-tamper PQC-signed binaries. |
+| **OS-Hardened Low RAM** | `~4.1 MB` core RSS, `~60 ms` startup, `3.0 MB` sealed binary suite, and `< 300 MB` PSS across 10 active tabs with automatic idle-tab hibernation. |
+| **Privacy by Default** | Local intercepting proxy (`127.0.0.1`), 100k+ indexed blocklist (`~8 µs/lookup`), cosmetic ad-blocking, header stripping (`Referer`, `ETag`, `Sec-CH-UA*`, `Client-Hints`), DNS-over-HTTPS, WebRTC/3P-cookie/HTTPS-only controls, and per-sandbox Tor/SOCKS5 fail-closed routing. |
+
+## Measured Benchmarks (`v0.3.0`, Linux `x86_64`)
+
+Measured on clean temporary profiles against an identical local multi-tab workload (full process-tree PSS from `/proc/<pid>/smaps_rollup` and live HTTP header probe, zero extensions installed):
+
+| Metric | **Nyx `v0.3.0` (Sealed)** | Google Chrome | Opera |
+|---|---:|---:|---:|
+| **Install / Binary Footprint** | **3.0 MB** *(core: 4.1 MB RSS)* | 453 MB | 400+ MB |
+| **1 Tab Open (PSS)** | **196.6 MB** | 305.2 MB | 1,649.8 MB |
+| **10 Active Tabs (PSS)** | **296.6 MB** | 433.1 MB | 2,765.8 MB |
+| **Fingerprinting Headers Sent (`Referer`, `Sec-CH-UA*`)** | **0** | 4 | 4 |
+| **Plaintext Cookies on Disk** | **None (`0600` encrypted jar)** | SQLite on disk | SQLite on disk |
+| **Automated Security & Privacy Audit** | **12 / 12 PASS** | — | — |
 
 ## Built-In Navigation Sandboxes & Private Views
 
@@ -43,18 +56,22 @@ Nyx separates identities natively — **no third-party container extensions requ
 
 | Mode | Persistence | Typical Use | Isolation Boundary |
 |---|---|---|---|
-| **Navigation Sandboxes** | Persistent per profile | *Work*, *Banking*, *Personal*, multi-account sessions without losing logins | Isolated cookies, `localStorage`, IndexedDB, cache, history, proxy/Tor route, and Nano-Jail quotas. |
-| **Ephemeral Private Views** | Volatile RAM only | *Anonymous* or sensitive one-off sessions | In-memory ephemeral session, zero disk writes, forced privacy routing, and RAM wipe on close. |
+| **Navigation Sandboxes (Boxes)** | Persistent per profile (encrypted cookies) | *Work*, *Banking*, *Personal*, multi-account sessions without losing logins | Isolated cookies (`cookies.nyxjar`), `localStorage`, IndexedDB, cache, bookmarks, history, permissions, proxy/Tor route, and Nano-Jail quotas. |
+| **Ephemeral Private Views** | Volatile RAM only | *Anonymous* or sensitive one-off sessions | In-memory ephemeral session, zero disk writes (zero cookies, history, bookmarks, permissions, or session restore), forced privacy routing, and immediate RAM wipe on close. |
 
 ## Roadmap
 
 | Milestone | Scope | Status |
 |---|---|---|
-| **M0 — Bootstrap & Privacy Proxy Core** | Project layout, sealed build pipeline, local intercepting proxy (blocklist + header stripping + DoH), Nano-Jail manager | Planned |
-| **M1 — Embedded WebKit Shell (Linux & macOS)** | Shared C ABI renderer port (`WebKitGTK` on Linux, `WKWebView` on macOS Apple Silicon), minimal window, tab bar, `Ctrl+K` Command Palette, WebView forced through local privacy proxy | Planned |
-| **M2 — Native Sandboxes, Private Views & Hibernation** | Persistent Navigation Sandboxes, Ephemeral Private Views, per-sandbox Tor/SOCKS5, idle-tab suspension | Planned |
-| **M3 — Nyx Vault (PQC Password Manager)** | `.nyxvault` CNSA 2.0 store, origin-verified autofill, TOTP 2FA, auto-lock, optional KRONOS E2E sync | Planned |
-| **M4 — Packaging, Hardening & Releases** | Security audit suite, Arch `PKGBUILD`, macOS `arm64` sealed release, and **Aether** Wayland compositor integration | Planned |
+| **M0 — Bootstrap & Privacy Proxy Core** | Core daemon, local intercepting proxy (blocklist + header stripping + DoH), Nano-Jail manager, `nyxctl` IPC | Completed (`v0.1.0`) |
+| **M1 — Embedded WebKit Shell (Linux & macOS)** | Shared C ABI renderer port (`WebKitGTK` on Linux, `WKWebView` on macOS Apple Silicon), tab bar, `Ctrl+K` Command Palette, WebView proxy lock | Completed (`v0.1.0`) |
+| **M2 — Native Sandboxes, Private Views & Hibernation** | Persistent Navigation Sandboxes, Ephemeral Private Views, per-sandbox SOCKS5/Tor fail-closed routing, automatic idle-tab suspension | Completed (`v0.1.0`) |
+| **M3 — Nyx Vault (PQC Password Manager)** | `.nyxvault` CNSA 2.0 store (`ML-KEM-1024` + `X25519` + ChaCha20-Poly1305), origin-verified autofill, TOTP 2FA, auto-lock | Completed (`v0.1.0`) |
+| **M4 — Daily-Driver UX, DevTools & Intuitive Boxes** | Web Inspector DevTools (`F12`), tab `×` / middle-click / `Ctrl+Shift+T`, visual Boxes panel, Settings (`Ctrl+,`), Site Shield, `Ctrl+F`, Zoom, Downloads, Bookmarks & History | Completed (`v0.1.0`) |
+| **M5 — Hardening, Security Audit & Sealed Releases** | Adversarial security audit suite, sealed PQC-signed release pipeline, Arch `PKGBUILD`, macOS `arm64` parity, reproducible benchmarks | Completed (`v0.1.0`) |
+| **M6–M7 — Filter Engine (100k+), Permissions & UX Polish** | O(labels) 100k+ indexed blocklist (`~8 µs/lookup`), Web Permissions UI + persistence, Visual Vault Manager + multi-login, Session Restore, Bookmarks Bar, Cosmetic Ad-Blocking | Completed (`v0.2.0`) |
+| **M8 — Sub-300 MB RAM, Cookie Vaulting & 1-Click Migration** | 10-tab PSS `< 300 MB`, Nano-Jail encrypted `cookies.nyxjar` (zero plaintext cookies), `PR_SET_DUMPABLE=0` / `PR_SET_NO_NEW_PRIVS=1` OS hardening, Chrome/Firefox/Opera HTML Bookmarks & CSV Vault import (`12/12` audit) | Completed (`v0.3.0`) |
+| **M9 — Real-World Stress Suite, Packaging & Public Release** | Automated Speedometer / Privacy / Fingerprint stress testing, Arch Linux & macOS Apple Silicon signed `v0.3.0` release publishing, optional KRONOS E2E sync | Next |
 
 ## Documentation
 
@@ -62,4 +79,4 @@ Nyx separates identities natively — **no third-party container extensions requ
 
 ## Releases
 
-Sealed, PQC-signed binaries for **Linux (`x86_64` / `arm64`)** and **macOS Apple Silicon (`arm64`)** will be published under **GitHub Releases** starting from Milestone 1.
+Sealed, PQC-signed binaries for **Linux (`x86_64` / `arm64`)** and **macOS Apple Silicon (`arm64`)** will be published under **GitHub Releases**.
