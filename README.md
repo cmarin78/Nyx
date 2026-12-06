@@ -75,6 +75,7 @@ Nyx separates identities natively — **no third-party container extensions requ
 | **M8 — Sub-300 MB RAM, Cookie Vaulting & 1-Click Migration** | 10-tab PSS `< 300 MB`, Nano-Jail encrypted `cookies.nyxjar` (zero plaintext cookies), `PR_SET_DUMPABLE=0` / `PR_SET_NO_NEW_PRIVS=1` OS hardening, Chrome/Firefox/Opera HTML Bookmarks & CSV Vault import (`12/12` audit) | Completed (`v0.3.0`) |
 | **M9 — Anti-Fingerprinting Shield & Release Packaging** | Per-box seeded Canvas/Audio/Hardware anti-fingerprinting shield, `13/13` security audit, self-contained `1.8 MB` Linux `x86_64` sealed tarball + `install.sh` + pinned Arch `PKGBUILD` | Completed (`v0.4.0`) |
 | **M10 — Public Multi-OS Releases & Optional Sync** | GitHub Releases (`v0.4.0` Linux `x86_64` + signed macOS Apple Silicon `Nyx.app`), optional KRONOS E2E vault sync | Next |
+| **M11 — Bookmarks Bar with Folders & Box-Bound Bookmarks** | One unified bookmark store for every box (folders + the box of each bookmark), a Bookmarks Bar with folder menus, a bookmarks dropdown that opens downward, a `★` save dialog with a folder and a box, and DuckDuckGo as the page of a new tab | Completed (`v0.4.2`) |
 
 ## Documentation
 
