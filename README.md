@@ -35,20 +35,22 @@ Modern browsers force a bad trade-off: accept 400 MB+ bundles, telemetry, cloud 
 | **Nano-Jails & Cookie Vaulting** | Fail-closed capability isolation, per-box resource quotas, and encrypted per-sandbox cookie jars (`0600`, zero plaintext `cookies.sqlite` on disk) to defeat infostealers, tab-bombs, and cross-container leaks. |
 | **Post-Quantum Security (CNSA 2.0)** | Native `.nyxvault` password manager encrypted per entry with `ML-KEM-1024` + `X25519` + ChaCha20-Poly1305, strict canonical TLS origin-verified autofill, RFC 6238 TOTP 2FA, auto-clearing clipboard, and anti-tamper PQC-signed binaries. |
 | **OS-Hardened Low RAM** | `~4.1 MB` core RSS, `~60 ms` startup, `3.0 MB` sealed binary suite, and `< 300 MB` PSS across 10 active tabs with automatic idle-tab hibernation. |
-| **Privacy by Default** | Local intercepting proxy (`127.0.0.1`), 100k+ indexed blocklist (`~8 µs/lookup`), cosmetic ad-blocking, header stripping (`Referer`, `ETag`, `Sec-CH-UA*`, `Client-Hints`), DNS-over-HTTPS, WebRTC/3P-cookie/HTTPS-only controls, and per-sandbox Tor/SOCKS5 fail-closed routing. |
+| **Privacy by Default** | Local intercepting proxy (`127.0.0.1`), 100k+ indexed blocklist (`~8 µs/lookup`), cosmetic ad-blocking, header stripping (`Referer`, `ETag`, `Sec-CH-UA*`, `Client-Hints`), Canvas/Audio/Hardware anti-fingerprinting shield, DNS-over-HTTPS, WebRTC/3P-cookie/HTTPS-only controls, and per-sandbox Tor/SOCKS5 fail-closed routing. |
 
-## Measured Benchmarks (`v0.3.0`, Linux `x86_64`)
+## Measured Benchmarks (`v0.4.0`, Linux `x86_64`)
 
-Measured on clean temporary profiles against an identical local multi-tab workload (full process-tree PSS from `/proc/<pid>/smaps_rollup` and live HTTP header probe, zero extensions installed):
+Measured on clean temporary profiles against an identical local multi-tab workload (full process-tree PSS from `/proc/<pid>/smaps_rollup` and live HTTP header/WebRTC probe, zero extensions installed):
 
-| Metric | **Nyx `v0.3.0` (Sealed)** | Google Chrome | Opera |
+| Metric | **Nyx `v0.4.0` (Sealed)** | Google Chrome | Opera |
 |---|---:|---:|---:|
-| **Install / Binary Footprint** | **3.0 MB** *(core: 4.1 MB RSS)* | 453 MB | 400+ MB |
-| **1 Tab Open (PSS)** | **196.6 MB** | 305.2 MB | 1,649.8 MB |
+| **Release Tarball / Install Footprint** | **1.8 MB** `.tar.gz` *(3.0 MB unpacked, 4.2 MB core RSS)* | 453 MB | 400+ MB |
+| **1 Tab Open (PSS)** | **137.9 MB** | 337.7 MB | 231.7 MB |
 | **10 Active Tabs (PSS)** | **296.6 MB** | 433.1 MB | 2,765.8 MB |
+| **WebRTC IP Leak (`RTCPeerConnection`)** | **Blocked (`0`)** | Exposed | Exposed |
 | **Fingerprinting Headers Sent (`Referer`, `Sec-CH-UA*`)** | **0** | 4 | 4 |
+| **Canvas / Hardware Fingerprinting** | **Per-Box Noise + `4/4` Clamped** | Unprotected | Unprotected |
 | **Plaintext Cookies on Disk** | **None (`0600` encrypted jar)** | SQLite on disk | SQLite on disk |
-| **Automated Security & Privacy Audit** | **12 / 12 PASS** | — | — |
+| **Automated Security & Privacy Audit** | **13 / 13 PASS** | — | — |
 
 ## Built-In Navigation Sandboxes & Private Views
 
@@ -71,7 +73,8 @@ Nyx separates identities natively — **no third-party container extensions requ
 | **M5 — Hardening, Security Audit & Sealed Releases** | Adversarial security audit suite, sealed PQC-signed release pipeline, Arch `PKGBUILD`, macOS `arm64` parity, reproducible benchmarks | Completed (`v0.1.0`) |
 | **M6–M7 — Filter Engine (100k+), Permissions & UX Polish** | O(labels) 100k+ indexed blocklist (`~8 µs/lookup`), Web Permissions UI + persistence, Visual Vault Manager + multi-login, Session Restore, Bookmarks Bar, Cosmetic Ad-Blocking | Completed (`v0.2.0`) |
 | **M8 — Sub-300 MB RAM, Cookie Vaulting & 1-Click Migration** | 10-tab PSS `< 300 MB`, Nano-Jail encrypted `cookies.nyxjar` (zero plaintext cookies), `PR_SET_DUMPABLE=0` / `PR_SET_NO_NEW_PRIVS=1` OS hardening, Chrome/Firefox/Opera HTML Bookmarks & CSV Vault import (`12/12` audit) | Completed (`v0.3.0`) |
-| **M9 — Real-World Stress Suite, Packaging & Public Release** | Automated Speedometer / Privacy / Fingerprint stress testing, Arch Linux & macOS Apple Silicon signed `v0.3.0` release publishing, optional KRONOS E2E sync | Next |
+| **M9 — Anti-Fingerprinting Shield & Release Packaging** | Per-box seeded Canvas/Audio/Hardware anti-fingerprinting shield, `13/13` security audit, self-contained `1.8 MB` Linux `x86_64` sealed tarball + `install.sh` + pinned Arch `PKGBUILD` | Completed (`v0.4.0`) |
+| **M10 — Public Multi-OS Releases & Optional Sync** | GitHub Releases (`v0.4.0` Linux `x86_64` + signed macOS Apple Silicon `Nyx.app`), optional KRONOS E2E vault sync | Next |
 
 ## Documentation
 
