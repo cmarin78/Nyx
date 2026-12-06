@@ -76,6 +76,7 @@ Nyx separates identities natively — **no third-party container extensions requ
 | **M9 — Anti-Fingerprinting Shield & Release Packaging** | Per-box seeded Canvas/Audio/Hardware anti-fingerprinting shield, `13/13` security audit, self-contained `1.8 MB` Linux `x86_64` sealed tarball + `install.sh` + pinned Arch `PKGBUILD` | Completed (`v0.4.0`) |
 | **M10 — Public Multi-OS Releases & Optional Sync** | GitHub Releases (`v0.4.0` Linux `x86_64` + signed macOS Apple Silicon `Nyx.app`), optional KRONOS E2E vault sync | Next |
 | **M11 — Bookmarks Bar with Folders & Box-Bound Bookmarks** | One unified bookmark store for every box (folders + the box of each bookmark), a Bookmarks Bar with folder menus, a bookmarks dropdown that opens downward, a `★` save dialog with a folder and a box, and DuckDuckGo as the page of a new tab | Completed (`v0.4.2`) |
+| **M12 — Custom Box Colours & Popovers That Show** | Every box takes a colour of its own from the Boxes popover (kept in `box_colors.tsv`, `0600`), the dot of the box takes it at once everywhere, and the popovers of the window show their content instead of an empty grey box | Completed (`v0.4.3`) |
 
 ## Documentation
 
