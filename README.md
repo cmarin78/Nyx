@@ -35,7 +35,16 @@ Modern browsers force a bad trade-off: accept 400 MB+ bundles, telemetry, cloud 
 | **Nano-Jails & Cookie Vaulting** | Fail-closed capability isolation, per-box resource quotas, and encrypted per-sandbox cookie jars (`0600`, zero plaintext `cookies.sqlite` on disk) to defeat infostealers, tab-bombs, and cross-container leaks. |
 | **Post-Quantum Security (CNSA 2.0)** | Native `.nyxvault` password manager encrypted per entry with `ML-KEM-1024` + `X25519` + ChaCha20-Poly1305, strict canonical TLS origin-verified autofill, RFC 6238 TOTP 2FA, auto-clearing clipboard, and anti-tamper PQC-signed binaries. |
 | **OS-Hardened Low RAM** | `~4.1 MB` core RSS, `~60 ms` startup, `3.0 MB` sealed binary suite, and `< 300 MB` PSS across 10 active tabs with automatic idle-tab hibernation. |
-| **Privacy by Default** | Local intercepting proxy (`127.0.0.1`), 100k+ indexed blocklist (`~8 µs/lookup`), cosmetic ad-blocking, header stripping (`Referer`, `ETag`, `Sec-CH-UA*`, `Client-Hints`), Canvas/Audio/Hardware anti-fingerprinting shield, DNS-over-HTTPS, WebRTC/3P-cookie/HTTPS-only controls, and per-sandbox Tor/SOCKS5 fail-closed routing. |
+| **Privacy by Default (Shield 2.0)** | Local intercepting proxy (`127.0.0.1`), 100k+ indexed blocklist (`~8 µs/lookup`), header stripping (`Referer`, `ETag`, `Sec-CH-UA*`, `Client-Hints`), stealth local surrogates (zero TLS MITM, zero outbound bytes), **Bob** synthetic decoy persona, per-box Canvas/Audio/WebGL/Hardware anti-fingerprinting, DNS-over-HTTPS (`AAAA`-first), WebRTC/3P-cookie/HTTPS-only controls, and per-sandbox Tor/SOCKS5 fail-closed routing. |
+
+## Shield 2.0 — Privacy That Doesn't Look Like a Wall
+
+Traditional ad-blockers slam the door shut (`403` / connection reset), which anti-adblock scripts detect in milliseconds. **Nyx Shield 2.0** protects you without breaking the modern web or weakening TLS:
+
+- **Stealth Local Surrogates (*"The Doorman"*)**: Instead of letting trackers phone home or breaking page scripts, Nyx serves realistic, deterministic local no-op stubs (`adsbygoogle`, `googletag`, `gtag`/`dataLayer`, `fbq`, `1×1` transparent pixels) directly inside the browser — **0 bytes leave your machine, and 0 TLS certificates are ever MITM'd**.
+- **Meet Bob (Isolated Decoy Persona)**: **Bob** is an ephemeral, RAM-only synthetic persona (ON by default, rotatable in one click from the Shield Inspector). When third-party tracking scripts try to store or read tracking IDs (`_ga`, `_fbp`, `_gcl_au`, etc.) or fire analytics via `navigator.sendBeacon()`, Bob absorbs them with rotating synthetic tokens and drops the telemetry locally — while leaving your real first-party logins untouched and writing **0 bytes to disk**.
+- **Opt-In Active Chaffing (Fail-Closed via Tor / SOCKS5)**: For users who want to actively poison statistical tracker profiles, Bob can emit bounded background decoy requests — **strictly opt-in** and **fail-closed** through your configured SOCKS5/Tor proxy (never touching your residential IP, and auto-pausing under memory pressure).
+- **Zero-Trust Disk & Process Hardening**: Every box stores cookies in an encrypted `0600` jar (`cookies.nyxjar`, zero plaintext SQLite), credentials live in a post-quantum `.nyxvault` (`ML-KEM-1024 + X25519 + ChaCha20-Poly1305`), and renderer processes run with `PR_SET_DUMPABLE=0`, `PR_SET_NO_NEW_PRIVS=1`, and `RLIMIT_CORE=0`.
 
 ## Measured Benchmarks (`v0.4.0`, Linux `x86_64`)
 
@@ -50,7 +59,7 @@ Measured on clean temporary profiles against an identical local multi-tab worklo
 | **Fingerprinting Headers Sent (`Referer`, `Sec-CH-UA*`)** | **0** | 4 | 4 |
 | **Canvas / Hardware Fingerprinting** | **Per-Box Noise + `4/4` Clamped** | Unprotected | Unprotected |
 | **Plaintext Cookies on Disk** | **None (`0600` encrypted jar)** | SQLite on disk | SQLite on disk |
-| **Automated Security & Privacy Audit** | **13 / 13 PASS** | — | — |
+| **Automated Security & Privacy Audit** | **14 / 14 PASS** *(v0.6.0)* | — | — |
 
 ## Built-In Navigation Sandboxes & Private Views
 
