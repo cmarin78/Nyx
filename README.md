@@ -101,4 +101,17 @@ Nyx separates identities natively — **no third-party container extensions requ
 
 ## Releases
 
-Sealed, PQC-signed binaries for **Linux (`x86_64` / `arm64`)** and **macOS Apple Silicon (`arm64`)** will be published under **GitHub Releases**.
+Sealed, PQC-signed binaries for **Linux (`x86_64`)** are published under **GitHub Releases** (with `arm64` and macOS Apple Silicon `arm64` planned).
+
+## Security Disclaimer & Threat Model
+
+> [!WARNING]
+> **Early Public Preview ("AS IS")**: Nyx (`v0.x`) is under active development and is provided **"AS IS"** without warranty of any kind. While Nyx passes an automated internal security and privacy audit (`14/14`), it has **not yet undergone an independent third-party cryptographic audit**. Always keep an independent backup of critical credentials and data.
+
+- **In scope**: third-party tracker/ad blocking, stealth local surrogates (zero TLS MITM), crowd-blending anti-fingerprinting, cross-box cookie/storage isolation, encrypted `0600` cookie jars (`cookies.nyxjar`), post-quantum `.nyxvault` storage with strict canonical TLS origin matching, fail-closed Tor/SOCKS5 routing, and non-root OS/kernel process hardening (`PR_SET_DUMPABLE=0`, `PR_SET_NO_NEW_PRIVS=1`, `RLIMIT_CORE=0`, `seccomp-bpf`).
+- **Out of scope**: a host operating system already compromised with `root` privileges or system-level keyloggers, hardware side-channel attacks, or credentials voluntarily entered by the user on phishing sites.
+- **Responsible disclosure**: please report security issues privately or via GitHub Issues/Security Advisories on this repository.
+
+## License
+
+Nyx is distributed under the **Nyx Software License (Freeware Binary Distribution)** — free for personal, research, and evaluation use; source code excluded. See [LICENSE](LICENSE) for full terms.

@@ -1,0 +1,41 @@
+Nyx Software License (Freeware Binary Distribution)
+Copyright (c) 2026 cmarin78. All rights reserved.
+
+1. Scope
+This license governs the sealed executable binaries, packaging scripts,
+icons, and public documentation of Nyx distributed through this repository
+and its official GitHub Releases ("the Software"). Source code is excluded
+from this distribution and remains proprietary to the author.
+
+2. Grant of License
+Subject to the terms of this license, cmarin78 grants you a non-exclusive,
+non-transferable, royalty-free, revocable license to:
+  (a) download, install, and execute the unmodified Software for personal,
+      educational, research, or evaluation purposes;
+  (b) read, link to, and quote the public documentation with attribution.
+
+3. Restrictions
+You may NOT, without prior written permission from cmarin78:
+  (a) reverse engineer, decompile, disassemble, or attempt to extract
+      source code or cryptographic signing keys from the sealed binaries;
+  (b) modify, patch, repackage, or redistribute modified versions of the
+      Software;
+  (c) sell, rent, lease, sublicense, or bundle the Software in a commercial
+      product or service;
+  (d) use the "Nyx" name, logo, or banner to endorse or brand derivative
+      software.
+
+4. Disclaimer of Warranty ("AS IS")
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, SECURITY, PRIVACY, OR NON-INFRINGEMENT.
+THE SOFTWARE IS IN EARLY PUBLIC PREVIEW AND HAS NOT UNDERGONE AN
+INDEPENDENT THIRD-PARTY CRYPTOGRAPHIC AUDIT. YOU ARE SOLELY RESPONSIBLE FOR
+MAINTAINING INDEPENDENT BACKUPS OF YOUR PASSWORDS, VAULT FILES, BOOKMARKS,
+AND OTHER CRITICAL DATA.
+
+5. Limitation of Liability
+IN NO EVENT SHALL THE AUTHOR OR COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM,
+DAMAGES, DATA LOSS, OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+TORT, OR OTHERWISE, ARISING FROM, OUT OF, OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
