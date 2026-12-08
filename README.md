@@ -97,6 +97,7 @@ Nyx separates identities natively — **no third-party container extensions requ
 
 ## Documentation
 
+- [BENCHMARKS.md](BENCHMARKS.md) — Measured Performance, Privacy, Stress and Adversarial Security audit of `v0.7.0`, with the real captures of every site.
 - [FOUNDATION.md](FOUNDATION.md) — Founding architectural directives, hexagonal boundary, Nano-Jail specification, Nyx Vault design, and milestone roadmap.
 
 ## Releases
