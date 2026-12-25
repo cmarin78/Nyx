@@ -1,17 +1,92 @@
 <p align="center">
-  <img src="assets/nyx-banner.jpg" alt="Nyx — Sovereign, Post-Quantum, Zero-Bloat Web Browser" width="100%" />
+  <img src="assets/nyx-hero.png" alt="Nyx — Sovereign, Post-Quantum Hardened Browser" width="100%" />
 </p>
 
 <p align="center">
-  <img src="assets/nyx-logo.jpg" alt="Nyx Logo" width="112" />
+  <img src="https://img.shields.io/badge/release-v0.4.5-6366f1?style=flat-square" alt="v0.4.5" />
+  <img src="https://img.shields.io/badge/core_RSS-~4.2_MB-10b981?style=flat-square" alt="4.2 MB RSS" />
+  <img src="https://img.shields.io/badge/10_tabs_PSS-296.6_MB-0ea5e9?style=flat-square" alt="296.6 MB PSS" />
+  <img src="https://img.shields.io/badge/PQC-CNSA_2.0_(ML--KEM--1024)-8b5cf6?style=flat-square" alt="CNSA 2.0" />
+  <img src="https://img.shields.io/badge/audit-14%2F14_PASS-16a34a?style=flat-square" alt="14/14 PASS" />
+  <img src="https://img.shields.io/badge/platform-Linux_%7C_macOS_arm64-334155?style=flat-square" alt="Linux and macOS arm64" />
 </p>
-
-<h1 align="center">Nyx</h1>
 
 <p align="center">
-  <strong>Sovereign, lightweight, post-quantum hardened web browser for Linux &amp; macOS (Apple Silicon).</strong><br/>
-  Zero bloat. Zero telemetry. Built-in navigation sandboxes. Encrypted cookie vaulting. Native CNSA 2.0 password vault.
+  <a href="#core-trust-pillars">Trust Pillars</a> ·
+  <a href="#shield-20--privacy-that-doesnt-look-like-a-wall">Shield 2.0</a> ·
+  <a href="#measured-benchmarks-v040-linux-x86_64">Benchmarks</a> ·
+  <a href="#built-in-navigation-sandboxes--private-views">Sandboxes</a> ·
+  <a href="#roadmap">Roadmap</a>
 </p>
+
+---
+
+## ✨ Key Features
+
+<table>
+<tr>
+<td width="33%" valign="top">
+
+**Nano-Jails &amp; Cookie Vaulting**
+Persistent per-box encrypted cookie jars (`cookies.nyxjar`, `0600`) and ephemeral RAM-only private views.
+
+</td>
+<td width="33%" valign="top">
+
+**Post-Quantum CNSA 2.0**
+Native `.nyxvault` password manager encrypted per entry with `ML-KEM-1024` + `X25519` + ChaCha20-Poly1305.
+
+</td>
+<td width="33%" valign="top">
+
+**Shield 2.0 &amp; Low RAM**
+`100k+` blocklist (`~8 µs/lookup`), stealth local surrogates, Bob decoy persona, and `296.6 MB` PSS across 10 tabs.
+
+</td>
+</tr>
+</table>
+
+---
+
+## Architecture &amp; Terminal Preview
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+```text
+Nyx Hexagonal Split
+────────────────────────────────────
+[Privacy Core (Sealed Binary)]
+  ├─ 100k+ O(labels) Blocklist
+  ├─ DoH (AAAA-first) + Tor/SOCKS5
+  ├─ Bob Ephemeral Decoy Persona
+  ├─ cookies.nyxjar (0600)
+  └─ .nyxvault (ML-KEM-1024)
+        │
+        ▼  Local Proxy + Thin C ABI
+[OS-Native WebKit Renderer]
+  ├─ Linux: WebKitGTK (PR_SET_DUMPABLE=0)
+  └─ macOS: WKWebView (arm64)
+```
+
+</td>
+<td width="50%" valign="middle" align="center">
+  <img src="assets/terminal-preview.svg" alt="Nyx Terminal Preview" width="100%" />
+</td>
+</tr>
+</table>
+
+---
+
+## Architecture Flow
+
+```mermaid
+flowchart LR
+    A["WebKitGTK / WKWebView<br/>(OS-Hardened Renderer)"] --> B["127.0.0.1 Privacy Proxy<br/>(Shield 2.0 + Surrogates)"]
+    B --> C["Nano-Jail Box<br/>(cookies.nyxjar 0600)"]
+    C --> D["DoH / Tor / SOCKS5<br/>(Fail-Closed Egress)"]
+```
 
 ---
 
