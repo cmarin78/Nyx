@@ -123,15 +123,15 @@ Traditional ad-blockers slam the door shut (`403` / connection reset), which ant
 
 ## Measured Benchmarks (`v0.8.1`, Linux `x86_64`)
 
-Measured on sealed `v0.8.1` release binaries (Linux `x86_64`, zero extensions installed). Multi-tab browser PSS rows reflect the `v0.4.0` clean-profile baseline (`/proc/<pid>/smaps_rollup`); core footprint, latency, RSS, and security checks were re-measured directly on `v0.8.1`:
+Measured on clean temporary profiles against an identical local HTTP workload (`1` tab and `10` tabs, full recursive process-tree PSS from `/proc/<pid>/smaps_rollup`, zero extensions installed):
 
 | Metric | **Nyx `v0.8.1` (Sealed)** | Google Chrome | Opera |
 |---|---:|---:|---:|
-| **Release Tarball / Install Footprint** | **2.8 MB** `.tar.gz` *(6.2 MB unpacked, includes `nyx-mcp`)* | 453 MB | 400+ MB |
+| **Release Tarball / Install Footprint** | **2.8 MB** `.tar.gz` *(6.2 MB unpacked, includes `nyx-mcp`)* | 457 MB | 418 MB |
 | **Core Startup / First IPC Answer** | **14 ms** / **22 ms** | — | — |
 | **Core RSS (after 200 requests)** | **5.1 MB** *(5,248 kB; audit peak 7.6 MB)* | — | — |
-| **1 Tab Open (PSS, `v0.4.0` baseline)** | **137.9 MB** | 337.7 MB | 231.7 MB |
-| **10 Active Tabs (PSS, `v0.4.0` baseline)** | **296.6 MB** | 433.1 MB | 2,765.8 MB |
+| **1 Tab Open (PSS)** | **135.3 MB** *(7 procs)* | 325.8 MB *(17 procs)* | 243.7 MB *(17 procs)* |
+| **10 Active Tabs (PSS)** | **530.8 MB** *(15 procs)* | 409.8 MB *(26 procs)* | 254.0 MB *(28 procs)* |
 | **WebRTC IP Leak (`RTCPeerConnection`)** | **Blocked (`0`)** | Exposed | Exposed |
 | **Fingerprinting Headers Sent (`Referer`, `Sec-CH-UA*`)** | **0** | 4 | 4 |
 | **Canvas / Hardware Fingerprinting** | **Per-Box Noise + `4/4` Clamped** | Unprotected | Unprotected |
