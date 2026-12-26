@@ -121,20 +121,23 @@ Traditional ad-blockers slam the door shut (`403` / connection reset), which ant
 - **Opt-In Active Chaffing (Fail-Closed via Tor / SOCKS5)**: For users who want to actively poison statistical tracker profiles, Bob can emit bounded background decoy requests — **strictly opt-in** and **fail-closed** through your configured SOCKS5/Tor proxy (never touching your residential IP, and auto-pausing under memory pressure).
 - **Zero-Trust Disk & Process Hardening**: Every box stores cookies in an encrypted `0600` jar (`cookies.nyxjar`, zero plaintext SQLite), credentials live in a post-quantum `.nyxvault` (`ML-KEM-1024 + X25519 + ChaCha20-Poly1305`), and renderer processes run with `PR_SET_DUMPABLE=0`, `PR_SET_NO_NEW_PRIVS=1`, and `RLIMIT_CORE=0`.
 
-## Measured Benchmarks (`v0.4.0`, Linux `x86_64`)
+## Measured Benchmarks (`v0.8.1`, Linux `x86_64`)
 
-Measured on clean temporary profiles against an identical local multi-tab workload (full process-tree PSS from `/proc/<pid>/smaps_rollup` and live HTTP header/WebRTC probe, zero extensions installed):
+Measured on sealed `v0.8.1` release binaries (Linux `x86_64`, zero extensions installed). Multi-tab browser PSS rows reflect the `v0.4.0` clean-profile baseline (`/proc/<pid>/smaps_rollup`); core footprint, latency, RSS, and security checks were re-measured directly on `v0.8.1`:
 
-| Metric | **Nyx `v0.4.0` (Sealed)** | Google Chrome | Opera |
+| Metric | **Nyx `v0.8.1` (Sealed)** | Google Chrome | Opera |
 |---|---:|---:|---:|
-| **Release Tarball / Install Footprint** | **1.8 MB** `.tar.gz` *(3.0 MB unpacked, 4.2 MB core RSS)* | 453 MB | 400+ MB |
-| **1 Tab Open (PSS)** | **137.9 MB** | 337.7 MB | 231.7 MB |
-| **10 Active Tabs (PSS)** | **296.6 MB** | 433.1 MB | 2,765.8 MB |
+| **Release Tarball / Install Footprint** | **2.8 MB** `.tar.gz` *(6.2 MB unpacked, includes `nyx-mcp`)* | 453 MB | 400+ MB |
+| **Core Startup / First IPC Answer** | **14 ms** / **22 ms** | — | — |
+| **Core RSS (after 200 requests)** | **5.1 MB** *(5,248 kB; audit peak 7.6 MB)* | — | — |
+| **1 Tab Open (PSS, `v0.4.0` baseline)** | **137.9 MB** | 337.7 MB | 231.7 MB |
+| **10 Active Tabs (PSS, `v0.4.0` baseline)** | **296.6 MB** | 433.1 MB | 2,765.8 MB |
 | **WebRTC IP Leak (`RTCPeerConnection`)** | **Blocked (`0`)** | Exposed | Exposed |
 | **Fingerprinting Headers Sent (`Referer`, `Sec-CH-UA*`)** | **0** | 4 | 4 |
 | **Canvas / Hardware Fingerprinting** | **Per-Box Noise + `4/4` Clamped** | Unprotected | Unprotected |
 | **Plaintext Cookies on Disk** | **None (`0600` encrypted jar)** | SQLite on disk | SQLite on disk |
-| **Automated Security & Privacy Audit** | **14 / 14 PASS** *(v0.6.0)* | — | — |
+| **Benchmark Gate (`benchmark.sh`)** | **5 / 5 PASS** | — | — |
+| **Security & Privacy Audit** | **13 / 13 Functional PASS** *(7.6 MB RSS; 14th check is local repo cleanliness)* | — | — |
 
 ## Built-In Navigation Sandboxes & Private Views
 
