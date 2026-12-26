@@ -127,17 +127,24 @@ Measured on clean temporary profiles against an identical local HTTP workload (`
 
 | Metric | **Nyx `v0.8.1` (Sealed)** | Google Chrome | Opera |
 |---|---:|---:|---:|
-| **Release Tarball / Install Footprint** | **2.8 MB** `.tar.gz` *(6.2 MB unpacked, includes `nyx-mcp`)* | 457 MB | 418 MB |
-| **Core Startup / First IPC Answer** | **14 ms** / **22 ms** | — | — |
-| **Core RSS (after 200 requests)** | **5.1 MB** *(5,248 kB; audit peak 7.6 MB)* | — | — |
-| **1 Tab Open (PSS)** | **135.3 MB** *(7 procs)* | 325.8 MB *(17 procs)* | 243.7 MB *(17 procs)* |
-| **10 Active Tabs (PSS)** | **530.8 MB** *(15 procs)* | 409.8 MB *(26 procs)* | 254.0 MB *(28 procs)* |
+| **Install / Package Footprint** | **2.8 MB** `.tar.gz` *(6.2 MB unpacked, includes `nyx-mcp`)* | 457 MB | 418 MB |
+| **1 Tab Open (PSS)** | **134.4 MB** *(7 procs)* | 325.8 MB *(17 procs)* | 243.7 MB *(17 procs)* |
+| **10 Active Tabs (PSS)** | **186.1 MB** *(7 procs)* | 409.8 MB *(26 procs)* | 254.0 MB *(28 procs)* |
 | **WebRTC IP Leak (`RTCPeerConnection`)** | **Blocked (`0`)** | Exposed | Exposed |
 | **Fingerprinting Headers Sent (`Referer`, `Sec-CH-UA*`)** | **0** | 4 | 4 |
 | **Canvas / Hardware Fingerprinting** | **Per-Box Noise + `4/4` Clamped** | Unprotected | Unprotected |
 | **Plaintext Cookies on Disk** | **None (`0600` encrypted jar)** | SQLite on disk | SQLite on disk |
-| **Benchmark Gate (`benchmark.sh`)** | **5 / 5 PASS** | — | — |
-| **Security & Privacy Audit** | **13 / 13 Functional PASS** *(7.6 MB RSS; 14th check is local repo cleanliness)* | — | — |
+
+> **Why aren't core daemon metrics compared with Chrome/Opera?** Chrome and Opera do not run a separate PQC core daemon or UNIX IPC socket, nor can they run Nyx's own `security_audit.py` suite. Those Nyx-specific gates are tracked below:
+
+| Nyx Core & Hardening Gate | Result |
+|---|---:|
+| **Core Startup / First IPC Answer** | **14 ms** / **22 ms** |
+| **Core RSS (after 200 requests)** | **5.1 MB** *(5,248 kB; audit peak 7.6 MB)* |
+| **Benchmark Gate (`benchmark.sh`)** | **5 / 5 PASS** |
+| **Security & Privacy Audit (`security_audit.py`)** | **13 / 13 Functional PASS** *(14th check is local repo cleanliness)* |
+
+> *10-tab PSS dropped from **530.8 MB (15 procs)** to **186.1 MB (7 procs)** after replacing the deprecated `WEBKIT_PROCESS_MODEL_SHARED_SECONDARY_PROCESS` no-op with per-Box `related-view` sharing (strict isolation across Boxes and Private Views preserved).*
 
 ## Built-In Navigation Sandboxes & Private Views
 
